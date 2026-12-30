@@ -1,0 +1,168 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  PLAYER
+  ADMIN
+  SUPER_ADMIN
+
+  @@map("role")
+}
+
+enum MatchStatus {
+  SCHEDULED
+  CANCELLED
+
+  @@map("match_status")
+}
+
+enum RegistrationStatus {
+  SEATED
+  WAITLISTED
+  CANCELLED
+
+  @@map("registration_status")
+}
+
+enum Position {
+  GOALKEEPER
+  DEFENDER
+  MIDFIELDER
+  FORWARD
+
+  @@map("position")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime? @map("email_verified") @db.Timestamptz(3)
+  image         String?
+  role          Role      @default(PLAYER)
+  locale        String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  accounts        Account[]
+  sessions        Session[]
+  matchesCreated  Match[]        @relation("MatchCreatedBy")
+  registrations   Registration[]
+  ratingsReceived Rating[]       @relation("RatingPlayer")
+  ratingsCreated  Rating[]       @relation("RatingCreatedBy")
+  ratingsUpdated  Rating[]       @relation("RatingUpdatedBy")
+
+  @@map("users")
+}
+
+model Account {
+  userId            String  @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @map("refresh_token")
+  access_token      String? @map("access_token")
+  expires_at        Int?    @map("expires_at")
+  token_type        String? @map("token_type")
+  scope             String?
+  id_token          String? @map("id_token")
+  session_state     String? @map("session_state")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id")
+  expires      DateTime @db.Timestamptz(3)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime @db.Timestamptz(3)
+
+  @@id([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Match {
+  id          String      @id @default(cuid())
+  kickoffAt   DateTime    @map("kickoff_at") @db.Timestamptz(3)
+  location    String
+  capacity    Int
+  status      MatchStatus @default(SCHEDULED)
+  notes       String?
+  createdById String      @map("created_by_id")
+  createdAt   DateTime    @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime    @map("updated_at") @db.Timestamptz(3)
+
+  createdBy     User           @relation("MatchCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  registrations Registration[]
+
+  @@index([kickoffAt])
+  @@map("matches")
+}
+
+model Registration {
+  id          String             @id @default(cuid())
+  matchId     String             @map("match_id")
+  userId      String             @map("user_id")
+  status      RegistrationStatus
+  queuedAt    DateTime           @map("queued_at") @db.Timestamptz(3)
+  seatedAt    DateTime?          @map("seated_at") @db.Timestamptz(3)
+  cancelledAt DateTime?          @map("cancelled_at") @db.Timestamptz(3)
+  noShow      Boolean            @default(false) @map("no_show")
+  createdAt   DateTime           @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime           @map("updated_at") @db.Timestamptz(3)
+
+  match   Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ratings Rating[]
+
+  @@unique([matchId, userId])
+  @@index([matchId, status, queuedAt])
+  @@index([userId, status])
+  @@map("registrations")
+}
+
+model Rating {
+  id          String   @id @default(cuid())
+  matchId     String   @map("match_id")
+  playerId    String   @map("player_id")
+  scoreHalves Int      @map("score_halves")
+  position    Position
+  createdById String?  @map("created_by_id")
+  updatedById String?  @map("updated_by_id")
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @map("updated_at") @db.Timestamptz(3)
+
+  registration Registration @relation(fields: [matchId, playerId], references: [matchId, userId], onDelete: Cascade)
+  player       User         @relation("RatingPlayer", fields: [playerId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation("RatingCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy    User?        @relation("RatingUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@unique([matchId, playerId])
+  @@index([playerId])
+  @@map("ratings")
+}

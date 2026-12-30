@@ -35,11 +35,21 @@ Requirements: Node.js 24, npm, Docker Desktop.
 git clone git@github.com:Obada-Ka/MatchFootballMates.git
 cd MatchFootballMates
 npm install
-# create a .env file with the variables listed below
+npm run db:up        # start Postgres 17 (dev on 5432, tests on 5433) in Docker
+npm run db:migrate   # apply migrations to the dev database
 npm run dev
 ```
 
-The app runs at http://localhost:3000. Database, sign-in and the other features are added step by step; their setup is documented here as each step lands.
+The app runs at http://localhost:3000. Sign-in and the other features are added step by step; their setup is documented here as each step lands.
+
+Without environment variables the app uses these local Docker databases (non-secret, local only):
+
+| Purpose | Default URL |
+|---|---|
+| Dev (`DATABASE_URL`, `DIRECT_URL`) | `postgresql://mfm:mfm@localhost:5432/mfm` |
+| Tests (`TEST_DATABASE_URL`) | `postgresql://mfm:mfm@localhost:5433/mfm_test` |
+
+Real deployments must set the variables below. Prisma 7 has one datasource URL: migrations use `DIRECT_URL` (then `DATABASE_URL`), the app uses `DATABASE_URL` through the `pg` driver adapter.
 
 ### Scripts
 
@@ -51,12 +61,16 @@ The app runs at http://localhost:3000. Database, sign-in and the other features 
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Generate route types, then `tsc --noEmit` |
 | `npm test` | Unit tests (Vitest) |
-| `npm run test:integration` | Integration tests against Postgres (none yet) |
+| `npm run test:integration` | Integration tests against the real test Postgres (needs Docker, run `npm run db:up` first) |
+| `npm run db:up` | Start the dev and test databases in Docker |
+| `npm run db:migrate` | Create and apply migrations in development |
+| `npm run db:deploy` | Apply existing migrations |
+| `npm run db:generate` | Generate the Prisma client (also runs on `npm install`) |
 | `npm run test:e2e` | End-to-end tests (placeholder until step 9) |
 
 ## Environment variables
 
-Put these in a `.env` file in the project root. Never commit a real `.env` file.
+Set these in your environment or a local `.env` file. Never commit a real `.env` file.
 
 | Variable | Purpose |
 |---|---|
@@ -75,7 +89,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | Step | Scope | Status |
 |---|---|---|
 | 0 | Project scaffold: Next.js, TypeScript, Tailwind, Vitest | Done |
-| 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Planned |
+| 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Done |
 | 2 | Permission policy and domain errors | Planned |
 | 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Planned |
 | 3 | Google sign-in, sessions, header, profile name | Planned |
