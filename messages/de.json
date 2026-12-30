@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "MatchFootballMates",
+    "description": "Spiele, Plätze und Spielerstatistiken für deinen Fußballverein."
+  },
+  "home": {
+    "title": "MatchFootballMates",
+    "subtitle": "Spiele, Plätze und Spielerstatistiken für deinen Fußballverein."
+  },
+  "nav": {
+    "matches": "Spiele",
+    "stats": "Statistiken",
+    "me": "Ich",
+    "admin": "Verwaltung",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "menu": "Menü",
+    "close": "Schließen"
+  },
+  "language": {
+    "label": "Sprache",
+    "de": "Deutsch",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "theme": {
+    "label": "Design",
+    "light": "Hell",
+    "dark": "Dunkel",
+    "system": "System"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Bitte melde dich an, um fortzufahren.",
+    "FORBIDDEN": "Dafür fehlt dir die Berechtigung.",
+    "NOT_FOUND": "Wir haben nicht gefunden, wonach du suchst.",
+    "VALIDATION": "Einige deiner Angaben sind ungültig.",
+    "MATCH_CLOSED": "Die Anmeldung für dieses Spiel ist geschlossen.",
+    "MATCH_CANCELLED": "Dieses Spiel wurde abgesagt.",
+    "CAPACITY_BELOW_SEATED": "Die Kapazität darf nicht kleiner sein als die Zahl der bereits eingeplanten Spieler.",
+    "NOT_ELIGIBLE": "Du kannst diese Aktion nicht ausführen.",
+    "RATING_WINDOW_CLOSED": "Der Bewertungszeitraum für dieses Spiel ist beendet.",
+    "LAST_SUPER_ADMIN": "Der letzte Super-Admin kann nicht geändert oder entfernt werden."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite gibt es nicht.",
+    "home": "Zurück zur Startseite"
+  },
+  "position": {
+    "GOALKEEPER": "Torwart",
+    "DEFENDER": "Verteidiger",
+    "MIDFIELDER": "Mittelfeldspieler",
+    "FORWARD": "Stürmer"
+  },
+  "week": {
+    "label": "KW {week} · {year}"
+  }
+}

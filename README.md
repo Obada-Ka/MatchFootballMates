@@ -100,6 +100,18 @@ There are three roles: `PLAYER`, `ADMIN` and `SUPER_ADMIN`. Each role includes e
 
 Call sites name an action (`assertCan(actor, "match:manage", null)`), never a role. New personas only change the grant lists in `src/server/authz/policy.ts`. Failures are `DomainError`s with the code `UNAUTHENTICATED` or `FORBIDDEN`.
 
+## Languages and themes
+
+Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-left). A request without a prefix, such as `/` or `/matches`, is redirected by `src/proxy.ts` (next-intl) to the detected locale. Detection order: the `NEXT_LOCALE` cookie, then `Accept-Language` (first match among ar, en, de), then `de`. The language switcher sets the cookie. Using the saved profile language (`users.locale`) comes in step 3.
+
+**Add a message key.** Add it to all three files: `messages/en.json`, `messages/de.json` and `messages/ar.json`. The types come from `en.json` (`src/i18n/global.d.ts`), so an unknown key is a type error, and `src/i18n/messages.test.ts` fails if the key sets or the ICU placeholders differ. Server components use `getTranslations`, client components `useTranslations`. Format numbers and dates with `src/lib/format.ts` (Arabic uses Western digits).
+
+**Logical classes only.** Use `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e`. Never `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`, `text-right`, `border-l`, `border-r`, `rounded-l`, `rounded-r`. `src/lib/no-physical-classes.test.ts` enforces it.
+
+**Themes.** Light, dark and system. The choice is stored in the `theme` cookie, and the server renders it as `<html data-theme>`, so there is no flash. Colours come only from semantic tokens (`bg-surface`, `text-accent-text`, ...) defined in `src/app/globals.css`; the values are mirrored in `src/lib/theme-tokens.ts` and checked for WCAG contrast. Do not use `dark:` variants or raw hex values in components. Because the layout reads the cookie, every route is rendered per request: `[locale]/layout.tsx` exports `instant = false` (Cache Components, no static shell).
+
+**Page transitions.** Wrap the content of each `page.tsx` in `<PageTransition>` (not the layout). Links choose the direction: `<ForwardLink href="...">` or `<BackLink href="...">` from `src/components/direction-links.tsx`, or `<Link transitionTypes={["nav-forward"]}>` (`"nav-back"`) from `@/i18n/navigation`. The slides mirror in RTL and are off with reduced motion. Browser Back and Forward do not animate.
+
 ## Roadmap
 
 Each step is its own branch and pull request, merged into `main` before the next one starts.
@@ -109,7 +121,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | 0 | Project scaffold: Next.js, TypeScript, Tailwind, Vitest | Done |
 | 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Done |
 | 2 | Permission policy and domain errors | Done |
-| 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Planned |
+| 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Done |
 | 3 | Google sign-in, sessions, header, profile name | Planned |
 | 4 | Matches and the landing page | Planned |
 | 5 | Seats and waitlist | Planned |

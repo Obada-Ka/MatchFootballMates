@@ -1,16 +1,191 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Semantic colour tokens. Values are mirrored in src/lib/theme-tokens.ts and
+   checked by src/lib/contrast.test.ts. */
+:root, [data-theme=light] {
+  color-scheme: light;
+  --bg: #F5F8F1;
+  --surface: #FFFFFF;
+  --surface-2: #E8F0E2;
+  --text: #0B1F14;
+  --text-muted: #2F4A3A;
+  --text-subtle: #4E6656;
+  --accent: #C6F432;
+  --on-accent: #07140D;
+  --accent-text: #3F6212;
+  --warn: #F5B841;
+  --on-warn: #07140D;
+  --warn-text: #8A5A00;
+  --border: rgba(11,31,20,.12);
+  --ring: #3F6212;
+}
+
+[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #07140D;
+  --surface: #0C1E14;
+  --surface-2: #12301F;
+  --text: #EAF2EC;
+  --text-muted: #C9D6CD;
+  --text-subtle: #9FB3A6;
+  --accent: #C6F432;
+  --on-accent: #07140D;
+  --accent-text: #C6F432;
+  --warn: #F5B841;
+  --on-warn: #07140D;
+  --warn-text: #F5B841;
+  --border: rgba(234,242,236,.10);
+  --ring: #C6F432;
+}
+
+[data-theme=system] {
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme=system] {
+    --bg: #07140D;
+    --surface: #0C1E14;
+    --surface-2: #12301F;
+    --text: #EAF2EC;
+    --text-muted: #C9D6CD;
+    --text-subtle: #9FB3A6;
+    --accent: #C6F432;
+    --on-accent: #07140D;
+    --accent-text: #C6F432;
+    --warn: #F5B841;
+    --on-warn: #07140D;
+    --warn-text: #F5B841;
+    --border: rgba(234,242,236,.10);
+    --ring: #C6F432;
+  }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-warn: var(--warn);
+  --color-on-warn: var(--on-warn);
+  --color-warn-text: var(--warn-text);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-heading: var(--f-heading);
+  --font-body: var(--f-body);
+}
+
+html {
+  font-size: 16px;
+  /* next/font exposes --f-bebas, --f-source-sans and --f-cairo (see [locale]/layout.tsx). */
+  --f-heading: var(--f-bebas), Impact, sans-serif;
+  --f-body: var(--f-source-sans), system-ui, sans-serif;
+}
+
+html[lang=ar] {
+  --f-heading: var(--f-cairo), system-ui, sans-serif;
+  --f-body: var(--f-cairo), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-body);
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ---- View transitions (see node_modules/next/dist/docs/app/guides/view-transitions.md) ---- */
+
+:root {
+  --duration-exit: 150ms;
+  --duration-enter: 210ms;
+  --duration-move: 400ms;
+  /* +1 in LTR, -1 in RTL: flips the X direction of the directional slides. */
+  --dir: 1;
+}
+
+html[dir=rtl] {
+  --dir: -1;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* Header stays anchored while content slides. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/* Forward: old content leaves towards the start, new content arrives from the end. */
+::view-transition-old(.nav-forward) {
+  --slide-offset: calc(-60px * var(--dir));
+  animation:
+    var(--duration-exit) ease-in both fade reverse,
+    var(--duration-move) ease-in-out both slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: calc(60px * var(--dir));
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both fade,
+    var(--duration-move) ease-in-out both slide;
+}
+
+/* Back: the reverse. */
+::view-transition-old(.nav-back) {
+  --slide-offset: calc(60px * var(--dir));
+  animation:
+    var(--duration-exit) ease-in both fade reverse,
+    var(--duration-move) ease-in-out both slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: calc(-60px * var(--dir));
+  animation:
+    var(--duration-enter) ease-out var(--duration-exit) both fade,
+    var(--duration-move) ease-in-out both slide;
+}
+
+@keyframes fade {
+  from {
+    filter: blur(3px);
+    opacity: 0;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "title": "MatchFootballMates",
+    "description": "Football club matches, seats and player stats."
+  },
+  "home": {
+    "title": "MatchFootballMates",
+    "subtitle": "Matches, seats and player stats for your football club."
+  },
+  "nav": {
+    "matches": "Matches",
+    "stats": "Stats",
+    "me": "Me",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "language": {
+    "label": "Language",
+    "de": "Deutsch",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "errors": {
+    "UNAUTHENTICATED": "Please sign in to continue.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NOT_FOUND": "We could not find what you were looking for.",
+    "VALIDATION": "Some of the data you entered is not valid.",
+    "MATCH_CLOSED": "This match is closed for registration.",
+    "MATCH_CANCELLED": "This match has been cancelled.",
+    "CAPACITY_BELOW_SEATED": "The capacity cannot be lower than the number of seated players.",
+    "NOT_ELIGIBLE": "You are not eligible for this action.",
+    "RATING_WINDOW_CLOSED": "The rating window for this match has closed.",
+    "LAST_SUPER_ADMIN": "The last super admin cannot be changed or removed."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you are looking for does not exist.",
+    "home": "Back to the home page"
+  },
+  "position": {
+    "GOALKEEPER": "Goalkeeper",
+    "DEFENDER": "Defender",
+    "MIDFIELDER": "Midfielder",
+    "FORWARD": "Forward"
+  },
+  "week": {
+    "label": "Week {week}, {year}"
+  }
+}
