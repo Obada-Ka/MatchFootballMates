@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:17
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: mfm
+      POSTGRES_PASSWORD: mfm
+      POSTGRES_DB: mfm
+    volumes:
+      - mfm-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mfm -d mfm"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  db-test:
+    image: postgres:17
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: mfm
+      POSTGRES_PASSWORD: mfm
+      POSTGRES_DB: mfm_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mfm -d mfm_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  mfm-db-data:
