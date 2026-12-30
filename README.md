@@ -34,10 +34,25 @@ Requirements: Node.js 24, npm, Docker Desktop.
 ```bash
 git clone git@github.com:Obada-Ka/MatchFootballMates.git
 cd MatchFootballMates
+npm install
 # create a .env file with the variables listed below
+npm run dev
 ```
 
-The app itself is added step by step; setup commands (install, database, dev server, tests) are documented here as each step lands.
+The app runs at http://localhost:3000. Database, sign-in and the other features are added step by step; their setup is documented here as each step lands.
+
+### Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm start` | Run the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Generate route types, then `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:integration` | Integration tests against Postgres (none yet) |
+| `npm run test:e2e` | End-to-end tests (placeholder until step 9) |
 
 ## Environment variables
 
@@ -59,7 +74,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 
 | Step | Scope | Status |
 |---|---|---|
-| 0 | Project scaffold: Next.js, TypeScript, Tailwind, Vitest | Planned |
+| 0 | Project scaffold: Next.js, TypeScript, Tailwind, Vitest | Done |
 | 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Planned |
 | 2 | Permission policy and domain errors | Planned |
 | 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Planned |

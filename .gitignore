@@ -35,3 +35,9 @@ Thumbs.db
 
 # Prisma generated client
 src/generated/
+
+# misc
+*.pem
+.vercel
+.pnp
+.pnp.*
