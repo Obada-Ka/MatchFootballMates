@@ -82,6 +82,24 @@ Set these in your environment or a local `.env` file. Never commit a real `.env`
 | `BOOTSTRAP_SUPER_ADMIN_EMAIL` | The email that becomes the first super admin on sign-up |
 | `CLUB_TIME_ZONE` | Time zone for match times and weekly or monthly stats (default `Europe/Berlin`) |
 
+## Permissions
+
+There are three roles: `PLAYER`, `ADMIN` and `SUPER_ADMIN`. Each role includes everything the one before it can do.
+
+| Action | Player | Admin | Super admin |
+|---|:---:|:---:|:---:|
+| `registration:join` | yes | yes | yes |
+| `registration:cancelOwn` (own registration only) | yes | yes | yes |
+| `stats:view` | yes | yes | yes |
+| `history:view` | yes | yes | yes |
+| `match:manage` | no | yes | yes |
+| `registration:remove` | no | yes | yes |
+| `attendance:mark` | no | yes | yes |
+| `rating:write` (never for yourself) | no | yes | yes |
+| `role:assign` (never for yourself) | no | no | yes |
+
+Call sites name an action (`assertCan(actor, "match:manage", null)`), never a role. New personas only change the grant lists in `src/server/authz/policy.ts`. Failures are `DomainError`s with the code `UNAUTHENTICATED` or `FORBIDDEN`.
+
 ## Roadmap
 
 Each step is its own branch and pull request, merged into `main` before the next one starts.
@@ -90,7 +108,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 |---|---|---|
 | 0 | Project scaffold: Next.js, TypeScript, Tailwind, Vitest | Done |
 | 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Done |
-| 2 | Permission policy and domain errors | Planned |
+| 2 | Permission policy and domain errors | Done |
 | 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Planned |
 | 3 | Google sign-in, sessions, header, profile name | Planned |
 | 4 | Matches and the landing page | Planned |
