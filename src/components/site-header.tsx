@@ -18,13 +18,13 @@ export async function SiteHeader() {
       brand={
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center font-heading text-2xl tracking-wide text-accent-text"
+          className="inline-flex min-h-11 min-w-0 items-center font-heading text-xl tracking-wide text-accent-text sm:text-2xl"
         >
           MatchFootballMates
         </Link>
       }
     >
-      <nav className="flex flex-col gap-1 md:flex-row md:items-center">
+      <nav className="flex flex-col gap-1 lg:flex-row lg:items-center">
         <ForwardLink href="/matches" className={NAV_LINK}>
           {t("matches")}
         </ForwardLink>
@@ -32,7 +32,7 @@ export async function SiteHeader() {
           {t("stats")}
         </ForwardLink>
       </nav>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <LanguageSwitcher />
         <ThemeToggle />
         {/* TODO(step 3): sign-in / account button goes here. */}

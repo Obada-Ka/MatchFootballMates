@@ -33,7 +33,7 @@ export function HeaderShell({
         {brand}
         <button
           type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border px-3 text-base font-semibold text-text md:hidden"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border px-3 text-base font-semibold text-text lg:hidden"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpenFor(open ? null : pathname)}
@@ -42,7 +42,7 @@ export function HeaderShell({
         </button>
         <div
           id={panelId}
-          className={`${open ? "flex" : "hidden"} w-full flex-col gap-4 pb-4 md:flex md:w-auto md:flex-row md:items-center md:gap-6 md:pb-0`}
+          className={`${open ? "flex" : "hidden"} w-full flex-col gap-4 pb-4 lg:flex lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:pb-0`}
         >
           {children}
         </div>
