@@ -6,7 +6,10 @@ import { toActionResult, type ActionResult } from "@/lib/action-result";
 import { requireActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { makeDeps } from "@/server/deps";
+import { setNoShow } from "@/server/attendance/service";
 import { DomainError } from "@/server/errors";
+import { setMatchScore } from "@/server/ratings/service";
+import type { Position } from "@/server/ratings/rules";
 import {
   cancelRegistration,
   joinMatch,
@@ -56,5 +59,47 @@ export async function removeRegistrationAction(
     });
     refresh();
     return null;
+  });
+}
+
+const scoreInput = z.object({
+  matchId: id,
+  playerId: id,
+  score: z.string().max(10),
+  position: z.string().max(20),
+});
+
+export async function setMatchScoreAction(input: {
+  matchId: string;
+  playerId: string;
+  score: string;
+  position: string;
+}): Promise<ActionResult<{ score: number; position: Position }>> {
+  return toActionResult(async () => {
+    const actor = await requireActor();
+    const parsed = scoreInput.safeParse(input);
+    if (!parsed.success) throw new DomainError("VALIDATION");
+    const result = await setMatchScore(makeDeps(getDb()), actor, parsed.data);
+    refresh();
+    return result;
+  });
+}
+
+export async function setNoShowAction(
+  matchId: string,
+  userId: string,
+  noShow: boolean,
+): Promise<ActionResult<{ noShow: boolean }>> {
+  return toActionResult(async () => {
+    const actor = await requireActor();
+    const parsed = z.boolean().safeParse(noShow);
+    if (!parsed.success) throw new DomainError("VALIDATION");
+    const result = await setNoShow(makeDeps(getDb()), actor, {
+      matchId: parseId(matchId),
+      userId: parseId(userId),
+      noShow: parsed.data,
+    });
+    refresh();
+    return result;
   });
 }

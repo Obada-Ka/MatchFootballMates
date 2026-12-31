@@ -7,6 +7,7 @@ import { SeatBar, SeatCount, StatusBadge } from "@/components/matches/parts";
 import { RegistrationActions, type RegistrationMode } from "@/components/matches/registration-actions";
 import { RemovePlayerButton } from "@/components/matches/remove-player-button";
 import { SignInToJoin } from "@/components/matches/sign-in-to-join";
+import { ScoresSection } from "@/components/matches/scores-section";
 import { PageTransition } from "@/components/page-transition";
 import { routing, type Locale } from "@/i18n/routing";
 import { getActor } from "@/lib/auth/session";
@@ -41,6 +42,11 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
   const open = status === "OPEN" || status === "FULL";
   const viewer = match.viewerStatus;
   const canRemove = open && can(actor, "registration:remove", null);
+  // Admin-only, after kick-off. A player's render never includes the scores markup.
+  const showScores =
+    status !== "CANCELLED" &&
+    match.kickoffAt.getTime() <= deps.clock().getTime() &&
+    can(actor, "attendance:mark", null);
   const mode: RegistrationMode = viewer
     ? viewer.status === "SEATED"
       ? "leave"
@@ -94,7 +100,7 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
                   {t("kickoff")}
                 </span>
                 <h1 className="font-heading text-4xl leading-tight tracking-wide sm:text-5xl">
-                  <bdi dir="ltr">{formatKickoff(match.kickoffAt, locale as Locale, timeZone)}</bdi>
+                  <bdi>{formatKickoff(match.kickoffAt, locale as Locale, timeZone)}</bdi>
                 </h1>
                 <p className="text-lg text-text-muted [overflow-wrap:anywhere]">
                   <span className="sr-only">{t("location")}: </span>
@@ -172,6 +178,9 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
                 numbered
                 action={removeControl}
               />
+            ) : null}
+            {showScores && actor ? (
+              <ScoresSection deps={deps} actor={actor} matchId={match.id} />
             ) : null}
           </>
         ) : (
