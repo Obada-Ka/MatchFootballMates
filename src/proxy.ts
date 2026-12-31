@@ -30,7 +30,11 @@ export default function proxy(request: NextRequest) {
 
   const headers = new Headers(request.headers);
   headers.set(PATH_HEADER, pathWithQuery);
-  return handleI18nRouting(new NextRequest(request, { headers }));
+  // Build next-intl's copy from the URL, not from `request`: a Request built from
+  // another one takes over its body, and on Netlify (proxy as edge function) the
+  // server action behind it then gets an empty form ("Unexpected end of form").
+  // next-intl only reads the URL, headers and cookies.
+  return handleI18nRouting(new NextRequest(request.url, { headers, method: request.method }));
 }
 
 export const config = {
