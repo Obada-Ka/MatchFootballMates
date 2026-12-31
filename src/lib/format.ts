@@ -30,6 +30,29 @@ export function formatKickoff(
   }).format(date);
 }
 
+/** Short weekday and date, and 24-hour time, in the club time zone (for cards). */
+export function formatKickoffParts(
+  date: Date,
+  locale: Locale,
+  timeZone: string,
+): { day: string; time: string } {
+  const loc = intlLocale(locale);
+  return {
+    day: new Intl.DateTimeFormat(loc, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      timeZone,
+    }).format(date),
+    time: new Intl.DateTimeFormat(loc, {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone,
+    }).format(date),
+  };
+}
+
 export interface IsoWeek {
   year: number;
   week: number;

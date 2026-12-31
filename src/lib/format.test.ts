@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import ar from "../../messages/ar.json";
-import { formatKickoff, formatScore, intlLocale, weekLabel } from "./format";
+import { formatKickoff, formatKickoffParts, formatScore, intlLocale, weekLabel } from "./format";
 
 describe("intlLocale", () => {
   it("uses Western digits for Arabic and keeps de and en", () => {
@@ -71,5 +71,14 @@ describe("weekLabel", () => {
     expect(weekLabel(week, translators.de)).toBe("KW 53 · 2026");
     expect(weekLabel(week, translators.en)).toBe("Week 53, 2026");
     expect(weekLabel(week, translators.ar)).toBe("الأسبوع 53، 2026");
+  });
+});
+
+describe("formatKickoffParts", () => {
+  it("splits day and 24-hour time in the club zone", () => {
+    const d = new Date("2027-01-05T18:00:00Z");
+    expect(formatKickoffParts(d, "en", "Europe/Berlin").time).toBe("19:00");
+    expect(formatKickoffParts(d, "de", "Europe/Berlin").day).toContain("5");
+    expect(formatKickoffParts(d, "ar", "Europe/Berlin").time).toBe("19:00");
   });
 });
