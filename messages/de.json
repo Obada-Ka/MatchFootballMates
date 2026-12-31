@@ -122,8 +122,7 @@
     "waitlistPlayers": "Warteliste",
     "nobodyYet": "Noch niemand.",
     "unnamedPlayer": "Spieler",
-    "namesForMembers": "Melde dich an, um zu sehen, wer mitspielt.",
-    "joinSlot": "Die Anmeldung zum Spiel kommt bald."
+    "namesForMembers": "Melde dich an, um zu sehen, wer mitspielt."
   },
   "admin": {
     "matches": {
@@ -197,5 +196,25 @@
     "bandTitle": "Das nächste Team füllt sich.",
     "bandCta": "Dein Spiel finden",
     "footer": "Spiele, Plätze und Statistiken für deinen Fußballverein."
+  },
+  "registration": {
+    "takeSeat": "Platz sichern",
+    "joinWaitlist": "Auf die Warteliste",
+    "leave": "Abmelden",
+    "leaveWaitlist": "Warteliste verlassen",
+    "youAreIn": "Du bist dabei",
+    "youHaveASeat": "Du hast einen Platz",
+    "waitlistPosition": "Warteliste #{position}",
+    "signupClosed": "Anmeldung geschlossen: Das Spiel hat begonnen",
+    "fullCanWaitlist": "Voll – du kannst dich auf die Warteliste setzen",
+    "cancelled": "Abgesagt: Dieses Spiel findet nicht statt",
+    "didntGetSeat": "Keinen Platz bekommen",
+    "remove": "Entfernen",
+    "removeConfirm": "{name} aus diesem Spiel entfernen?",
+    "removeBody": "Die nächste Person auf der Warteliste bekommt den Platz.",
+    "removeKeep": "Behalten",
+    "removeAction": "Spieler entfernen",
+    "pending": "Einen Moment…",
+    "nameRequired": "Bitte trage zuerst deinen Anzeigenamen in deinem Profil ein."
   }
 }
