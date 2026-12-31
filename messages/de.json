@@ -216,5 +216,27 @@
     "removeAction": "Spieler entfernen",
     "pending": "Einen Moment…",
     "nameRequired": "Bitte trage zuerst deinen Anzeigenamen in deinem Profil ein."
+  },
+  "scores": {
+    "title": "Bewertungen",
+    "intro": "Offizielle Bewertungen von 1 bis 10 in halben Punkten, mit der gespielten Position. Spieler sehen nie, wer sie bewertet hat.",
+    "scoreLabel": "Bewertung",
+    "scoreHelp": "1 bis 10, halbe Punkte erlaubt",
+    "positionLabel": "Position",
+    "choosePosition": "Position wählen",
+    "save": "Speichern",
+    "saving": "Speichern…",
+    "saved": "Gespeichert",
+    "noShow": "Nicht erschienen",
+    "markNoShow": "Als nicht erschienen markieren",
+    "undoNoShow": "Markierung aufheben",
+    "cantScoreSelf": "Du kannst dich nicht selbst bewerten",
+    "windowOpenUntil": "Bewertungen können bis {date} eingetragen werden",
+    "windowClosed": "Das Bewertungsfenster ist geschlossen",
+    "lastChangedBy": "Zuletzt geändert von {name}",
+    "notScored": "Noch nicht bewertet",
+    "empty": "Niemand hatte einen Platz.",
+    "current": "{score} · {position}",
+    "noShowNote": "Nicht erschienen: Es kann keine Bewertung eingetragen werden."
   }
 }

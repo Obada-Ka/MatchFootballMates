@@ -216,5 +216,27 @@
     "removeAction": "Remove player",
     "pending": "Working…",
     "nameRequired": "Please add your display name on your profile first."
+  },
+  "scores": {
+    "title": "Scores",
+    "intro": "Official scores from 1 to 10 in half points, with the position played. Players never see who scored them.",
+    "scoreLabel": "Score",
+    "scoreHelp": "1 to 10, halves allowed",
+    "positionLabel": "Position",
+    "choosePosition": "Choose a position",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "noShow": "No-show",
+    "markNoShow": "Mark no-show",
+    "undoNoShow": "Undo no-show",
+    "cantScoreSelf": "You can't score yourself",
+    "windowOpenUntil": "Scores can be entered until {date}",
+    "windowClosed": "The scoring window has closed",
+    "lastChangedBy": "Last changed by {name}",
+    "notScored": "Not scored yet",
+    "empty": "Nobody was seated.",
+    "current": "{score} · {position}",
+    "noShowNote": "No-show: no score can be entered."
   }
 }

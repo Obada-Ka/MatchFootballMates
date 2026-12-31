@@ -216,5 +216,27 @@
     "removeAction": "إزالة اللاعب",
     "pending": "جارٍ التنفيذ…",
     "nameRequired": "يرجى إضافة اسم العرض في ملفك الشخصي أولًا."
+  },
+  "scores": {
+    "title": "التقييمات",
+    "intro": "تقييمات رسمية من 1 إلى 10 بنصف نقطة، مع المركز الذي لُعب فيه. لا يرى اللاعبون أبدًا من قيّمهم.",
+    "scoreLabel": "التقييم",
+    "scoreHelp": "من 1 إلى 10، يُسمح بنصف نقطة",
+    "positionLabel": "المركز",
+    "choosePosition": "اختر المركز",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم الحفظ",
+    "noShow": "غائب",
+    "markNoShow": "تحديد كغائب",
+    "undoNoShow": "التراجع عن الغياب",
+    "cantScoreSelf": "لا يمكنك تقييم نفسك",
+    "windowOpenUntil": "يمكن إدخال التقييمات حتى {date}",
+    "windowClosed": "انتهت فترة إدخال التقييمات",
+    "lastChangedBy": "آخر تعديل بواسطة {name}",
+    "notScored": "لم يُقيَّم بعد",
+    "empty": "لم يكن هناك لاعبون.",
+    "current": "{score} · {position}",
+    "noShowNote": "غائب: لا يمكن إدخال تقييم."
   }
 }
