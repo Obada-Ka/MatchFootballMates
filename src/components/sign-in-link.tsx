@@ -2,7 +2,8 @@
 
 import { useLocale } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { ForwardLink } from "@/components/direction-links";
 
 /**
  * Link to the login page that returns to the current page afterwards. It is a
@@ -16,8 +17,8 @@ export function SignInLink({ label, className }: { label: string; className: str
   const callbackUrl = `/${locale}${pathname === "/" ? "" : pathname}${search ? `?${search}` : ""}`;
 
   return (
-    <Link href={{ pathname: "/login", query: { callbackUrl } }} className={className}>
+    <ForwardLink href={{ pathname: "/login", query: { callbackUrl } }} className={className}>
       {label}
-    </Link>
+    </ForwardLink>
   );
 }

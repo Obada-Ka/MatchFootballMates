@@ -9,8 +9,10 @@ import { LanguageSwitcher } from "./language-switcher";
 import { SignInLink } from "./sign-in-link";
 import { ThemeToggle } from "./theme-toggle";
 
-const NAV_LINK =
-  "inline-flex min-h-11 items-center rounded-lg px-3 text-base font-semibold text-text-muted hover:bg-surface-2 hover:text-text";
+const NAV_BASE = "inline-flex min-h-11 items-center rounded-lg px-3 text-base font-semibold";
+const NAV_LINK = `${NAV_BASE} text-text-muted hover:bg-surface-2 hover:text-text`;
+/** Call to action: its own colours only, so NAV_LINK's grey text and hover cannot override them. */
+const NAV_CTA = `${NAV_BASE} justify-center bg-accent text-on-accent shadow-sm transition-[filter,box-shadow] hover:brightness-95 hover:shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text`;
 
 export async function SiteHeader() {
   const t = await getTranslations("nav");
@@ -64,7 +66,7 @@ export async function SiteHeader() {
             </form>
           </div>
         ) : (
-          <SignInLink label={tAuth("signInWithGoogle")} className={`${NAV_LINK} bg-accent text-on-accent hover:bg-accent hover:text-on-accent`} />
+          <SignInLink label={tAuth("signInWithGoogle")} className={NAV_CTA} />
         )}
       </div>
     </HeaderShell>

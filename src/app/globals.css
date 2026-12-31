@@ -1,5 +1,29 @@
 @import "tailwindcss";
 
+/* Tailwind 4 dropped the pointer cursor on buttons: restore it for every
+   clickable control, and show "not allowed" when one is disabled. */
+@layer base {
+  button,
+  [role="button"],
+  [role="option"],
+  [role="tab"],
+  [role="menuitem"],
+  select,
+  summary,
+  label[for],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
 /* Semantic colour tokens. Values are mirrored in src/lib/theme-tokens.ts and
    checked by src/lib/contrast.test.ts. */
 :root, [data-theme=light] {
@@ -160,6 +184,14 @@ html[dir=rtl] {
   animation:
     var(--duration-enter) ease-out var(--duration-exit) both fade,
     var(--duration-move) ease-in-out both slide;
+}
+
+/* Any other page change: a short crossfade. */
+::view-transition-old(.nav-fade) {
+  animation: var(--duration-exit) ease-in both fade reverse;
+}
+::view-transition-new(.nav-fade) {
+  animation: var(--duration-enter) ease-out var(--duration-exit) both fade;
 }
 
 @keyframes fade {

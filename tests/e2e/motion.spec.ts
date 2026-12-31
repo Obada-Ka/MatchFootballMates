@@ -79,6 +79,24 @@ test.describe("motion", () => {
       .toBeGreaterThanOrEqual(2);
   });
 
+  test("the header sign-in link slides and the logo crossfades", async ({ page }) => {
+    await recordViewTransitions(page);
+    await page.goto("/en/matches");
+
+    await page.locator("header").getByRole("link", { name: "Sign in with Google" }).click();
+    await expect(page).toHaveURL(/\/en\/login\?callbackUrl=%2Fen%2Fmatches$/);
+    await expect
+      .poll(async () => (await recorded(page)).some((r) => r.types?.includes("nav-forward") && r.animations.some((a) => a.includes("|slide|"))))
+      .toBe(true);
+
+    await page.locator("header").getByRole("link", { name: "MatchFootballMates" }).click();
+    await expect(page).toHaveURL(/\/en$/);
+    // No direction type: the default crossfade runs instead of nothing.
+    await expect
+      .poll(async () => (await recorded(page)).some((r) => !r.types?.length && r.animations.some((a) => a.includes("|fade|"))))
+      .toBe(true);
+  });
+
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 
