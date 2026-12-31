@@ -67,3 +67,20 @@ type WeekTranslator = (
 export function weekLabel({ year, week }: IsoWeek, t: WeekTranslator): string {
   return t("week.label", { week, year });
 }
+
+/** Average score from the total in half points and the number of matches: 2 decimals. */
+export function formatAverage(totalHalves: number, matches: number, locale: Locale): string {
+  return new Intl.NumberFormat(intlLocale(locale), {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(totalHalves / 2 / matches);
+}
+
+/** A month name and year, "December 2026", in the locale. `firstLocal` is "YYYY-MM-DD". */
+export function formatMonthLabel(year: number, month: number, locale: Locale): string {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, 1)));
+}
