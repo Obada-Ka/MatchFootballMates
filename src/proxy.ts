@@ -1,13 +1,36 @@
 import createMiddleware from "next-intl/middleware";
+import { NextRequest, NextResponse } from "next/server";
 import { routing } from "@/i18n/routing";
+import {
+  hasSessionCookie,
+  matchPrivateRoute,
+  PATH_HEADER,
+} from "@/lib/auth/private-routes";
 
 const handleI18nRouting = createMiddleware(routing);
 
-export default function proxy(request: Parameters<typeof handleI18nRouting>[0]) {
-  // TODO(step 3): when the user is signed in, prefer users.locale over the
-  // NEXT_LOCALE cookie and Accept-Language (read the session here).
-  // TODO(step 3): redirect unauthenticated users away from private routes.
-  return handleI18nRouting(request);
+/**
+ * 1. Private routes without an Auth.js session cookie go to the login page.
+ *    This is a convenience only (no DB call): layouts and actions do the real check.
+ * 2. Everything else goes through next-intl. The current path and query are added
+ *    to the request headers first, so next-intl forwards them to server components.
+ * The saved language (users.locale) is applied via the NEXT_LOCALE cookie, set
+ * after sign-in and by the language switcher; the proxy never reads the DB.
+ */
+export default function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const pathWithQuery = pathname + search;
+
+  const privateRoute = matchPrivateRoute(pathname);
+  if (privateRoute && !hasSessionCookie(request.cookies.getAll().map((c) => c.name))) {
+    const login = new URL(`/${privateRoute.locale}/login`, request.url);
+    login.searchParams.set("callbackUrl", pathWithQuery);
+    return NextResponse.redirect(login);
+  }
+
+  const headers = new Headers(request.headers);
+  headers.set(PATH_HEADER, pathWithQuery);
+  return handleI18nRouting(new NextRequest(request, { headers }));
 }
 
 export const config = {
