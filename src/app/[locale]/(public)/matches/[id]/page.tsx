@@ -1,9 +1,11 @@
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { ViewTransition } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { BackLink } from "@/components/direction-links";
 import { SeatBar, SeatCount, StatusBadge } from "@/components/matches/parts";
+import { RegistrationActions, type RegistrationMode } from "@/components/matches/registration-actions";
+import { RemovePlayerButton } from "@/components/matches/remove-player-button";
 import { SignInToJoin } from "@/components/matches/sign-in-to-join";
 import { PageTransition } from "@/components/page-transition";
 import { routing, type Locale } from "@/i18n/routing";
@@ -11,6 +13,7 @@ import { getActor } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { getClubTimeZone } from "@/lib/env";
 import { formatKickoff } from "@/lib/format";
+import { can } from "@/server/authz/policy";
 import { makeDeps } from "@/server/deps";
 import { matchDisplayStatus } from "@/server/matches/display-status";
 import { getMatchDetail, type PlayerEntry } from "@/server/matches/queries";
@@ -21,6 +24,7 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
   setRequestLocale(locale);
   const t = await getTranslations("matches");
   const tStatus = await getTranslations("matchStatus");
+  const tReg = await getTranslations("registration");
   const actor = await getActor();
   const deps = makeDeps(getDb());
   // Names are only read from the database for signed-in viewers, so an
@@ -34,6 +38,43 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
   const timeZone = getClubTimeZone();
   const status = matchDisplayStatus(match, match.seated, deps.clock());
   const left = Math.max(0, match.capacity - match.seated);
+  const open = status === "OPEN" || status === "FULL";
+  const viewer = match.viewerStatus;
+  const canRemove = open && can(actor, "registration:remove", null);
+  const mode: RegistrationMode = viewer
+    ? viewer.status === "SEATED"
+      ? "leave"
+      : "leaveWaitlist"
+    : status === "FULL"
+      ? "waitlist"
+      : "take";
+  // A viewer who was promoted from the waitlist is told so until kick-off.
+  const viewerLabel = !viewer
+    ? null
+    : viewer.status === "WAITLISTED"
+      ? open
+        ? tReg("waitlistPosition", { position: viewer.position ?? 0 })
+        : tReg("didntGetSeat")
+      : viewer.promoted && open
+        ? tReg("youHaveASeat")
+        : tReg("youAreIn");
+  const statusMessage =
+    status === "CANCELLED"
+      ? tReg("cancelled")
+      : status === "STARTED"
+        ? tReg("signupClosed")
+        : status === "FULL"
+          ? tReg("fullCanWaitlist")
+          : null;
+
+  const removeControl = (p: PlayerEntry) =>
+    canRemove ? (
+      <RemovePlayerButton
+        matchId={match.id}
+        userId={p.userId}
+        name={p.name?.trim() || t("unnamedPlayer")}
+      />
+    ) : null;
 
   return (
     <PageTransition>
@@ -92,44 +133,50 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
           </header>
         </ViewTransition>
 
-        {/* Step 5: the join and cancel buttons go here. */}
-        <div data-slot="registration-actions" />
+        <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
+          {viewerLabel ? (
+            <p className="inline-flex min-h-8 w-fit items-center rounded-full bg-surface-2 px-3 text-sm font-bold text-accent-text">
+              {viewerLabel}
+            </p>
+          ) : null}
+          {statusMessage ? (
+            <p role="status" className="text-base font-semibold text-text-muted">
+              {statusMessage}
+            </p>
+          ) : null}
+          {actor && open ? <RegistrationActions matchId={match.id} mode={mode} /> : null}
+          {!actor && open ? (
+            <SignInToJoin
+              label={t("signInToJoin")}
+              callbackPath={`/${locale}/matches/${match.id}`}
+              className="w-fit"
+            />
+          ) : null}
+        </div>
 
         {actor ? (
           <>
-            {match.viewerStatus ? (
-              <p className="inline-flex min-h-8 w-fit items-center rounded-full bg-surface-2 px-3 text-sm font-bold text-accent-text">
-                {match.viewerStatus.status === "SEATED"
-                  ? t("viewerSeated")
-                  : t("viewerWaitlist", { position: match.viewerStatus.position ?? 0 })}
-              </p>
-            ) : null}
             <PlayerList
               heading={t("seatedPlayers")}
               players={match.seatedPlayers ?? []}
               empty={t("nobodyYet")}
               unnamed={t("unnamedPlayer")}
+              action={removeControl}
             />
             {match.waitlisted > 0 || (match.waitlistedPlayers?.length ?? 0) > 0 ? (
               <PlayerList
-                heading={t("waitlistPlayers")}
+                heading={status === "STARTED" ? tReg("didntGetSeat") : t("waitlistPlayers")}
                 players={match.waitlistedPlayers ?? []}
                 empty={t("nobodyYet")}
                 unnamed={t("unnamedPlayer")}
                 numbered
+                action={removeControl}
               />
             ) : null}
           </>
         ) : (
           <div className="flex flex-col gap-1 rounded-2xl border border-border bg-surface-2 p-5">
             <p className="text-base text-text-muted">{t("namesForMembers")}</p>
-            {status === "OPEN" || status === "FULL" ? (
-              <SignInToJoin
-                label={t("signInToJoin")}
-                callbackPath={`/${locale}/matches/${match.id}`}
-                className="w-fit"
-              />
-            ) : null}
           </div>
         )}
       </main>
@@ -143,12 +190,14 @@ function PlayerList({
   empty,
   unnamed,
   numbered = false,
+  action,
 }: {
   heading: string;
   players: PlayerEntry[];
   empty: string;
   unnamed: string;
   numbered?: boolean;
+  action?: (player: PlayerEntry) => ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-5">
@@ -163,6 +212,7 @@ function PlayerList({
                 {numbered ? (p.position ?? i + 1) : i + 1}
               </bdi>
               <span className="min-w-0 [overflow-wrap:anywhere]">{p.name?.trim() || unnamed}</span>
+              {action?.(p)}
             </li>
           ))}
         </ol>

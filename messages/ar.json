@@ -122,8 +122,7 @@
     "waitlistPlayers": "قائمة الانتظار",
     "nobodyYet": "لا أحد بعد.",
     "unnamedPlayer": "لاعب",
-    "namesForMembers": "سجّل الدخول لترى من سيلعب.",
-    "joinSlot": "الانضمام إلى المباراة قادم قريبًا."
+    "namesForMembers": "سجّل الدخول لترى من سيلعب."
   },
   "admin": {
     "matches": {
@@ -197,5 +196,25 @@
     "bandTitle": "الفريق القادم يكتمل.",
     "bandCta": "ابحث عن مباراتك",
     "footer": "المباريات والأماكن والإحصائيات لنادي كرة القدم الخاص بك."
+  },
+  "registration": {
+    "takeSeat": "احجز مقعدًا",
+    "joinWaitlist": "انضم إلى قائمة الانتظار",
+    "leave": "انسحب",
+    "leaveWaitlist": "غادر قائمة الانتظار",
+    "youAreIn": "أنت مسجَّل",
+    "youHaveASeat": "لديك مقعد",
+    "waitlistPosition": "قائمة الانتظار رقم {position}",
+    "signupClosed": "انتهى التسجيل: بدأت المباراة",
+    "fullCanWaitlist": "المباراة مكتملة – يمكنك الانضمام إلى قائمة الانتظار",
+    "cancelled": "أُلغيت: لن تقام هذه المباراة",
+    "didntGetSeat": "لم يحصلوا على مقعد",
+    "remove": "إزالة",
+    "removeConfirm": "هل تريد إزالة {name} من هذه المباراة؟",
+    "removeBody": "سيحصل اللاعب التالي في قائمة الانتظار على المقعد.",
+    "removeKeep": "إبقاء",
+    "removeAction": "إزالة اللاعب",
+    "pending": "جارٍ التنفيذ…",
+    "nameRequired": "يرجى إضافة اسم العرض في ملفك الشخصي أولًا."
   }
 }

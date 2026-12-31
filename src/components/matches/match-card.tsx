@@ -39,6 +39,7 @@ export async function MatchCard({
           : t("seatsLeft", { count: left });
 
   const viewer = match.viewerStatus;
+  const tReg = await getTranslations("registration");
 
   return (
     <article
@@ -76,7 +77,9 @@ export async function MatchCard({
         viewer ? (
           <p className="inline-flex min-h-8 w-fit items-center rounded-full bg-surface-2 px-3 text-sm font-bold text-accent-text">
             {viewer.status === "SEATED"
-              ? t("viewerSeated")
+              ? viewer.promoted && (status === "OPEN" || status === "FULL")
+                ? tReg("youHaveASeat")
+                : t("viewerSeated")
               : t("viewerWaitlist", { position: viewer.position ?? 0 })}
           </p>
         ) : null

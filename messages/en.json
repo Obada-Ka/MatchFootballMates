@@ -122,8 +122,7 @@
     "waitlistPlayers": "Waitlist",
     "nobodyYet": "Nobody yet.",
     "unnamedPlayer": "Player",
-    "namesForMembers": "Sign in to see who is playing.",
-    "joinSlot": "Joining a match comes soon."
+    "namesForMembers": "Sign in to see who is playing."
   },
   "admin": {
     "matches": {
@@ -197,5 +196,25 @@
     "bandTitle": "The next squad is filling up.",
     "bandCta": "Find your match",
     "footer": "Matches, seats and stats for your football club."
+  },
+  "registration": {
+    "takeSeat": "Take a seat",
+    "joinWaitlist": "Join the waitlist",
+    "leave": "Leave",
+    "leaveWaitlist": "Leave the waitlist",
+    "youAreIn": "You're in",
+    "youHaveASeat": "You have a seat",
+    "waitlistPosition": "Waitlist #{position}",
+    "signupClosed": "Signup closed: the match has started",
+    "fullCanWaitlist": "Full – you can join the waitlist",
+    "cancelled": "Cancelled: this match will not take place",
+    "didntGetSeat": "Didn't get a seat",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from this match?",
+    "removeBody": "The next player on the waitlist will get the seat.",
+    "removeKeep": "Keep",
+    "removeAction": "Remove player",
+    "pending": "Working…",
+    "nameRequired": "Please add your display name on your profile first."
   }
 }

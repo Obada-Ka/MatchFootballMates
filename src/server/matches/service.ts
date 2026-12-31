@@ -3,6 +3,7 @@ import { z } from "zod";
 import { assertCan, type Actor } from "../authz/policy";
 import type { Deps } from "../deps";
 import { DomainError } from "../errors";
+import { fillFreeSeats } from "../registrations/service";
 import { withTx } from "../tx";
 
 const location = z.string().trim().min(2).max(120);
@@ -116,7 +117,11 @@ export async function updateMatch(
     if (capacityChanged && next.capacity !== undefined) {
       const seated = await tx.registration.count({ where: { matchId, status: "SEATED" } });
       if (next.capacity < seated) throw new DomainError("CAPACITY_BELOW_SEATED", undefined, { seated });
-      // TODO(step 5): call fillFreeSeats(tx, matchId, capacity, now) when capacity was raised
+    }
+
+    // Raising the capacity seats players from the waitlist, in the same locked transaction.
+    if (capacityChanged && next.capacity !== undefined && next.capacity > current.capacity) {
+      await fillFreeSeats(tx, matchId, next.capacity, now);
     }
 
     return tx.match.update({

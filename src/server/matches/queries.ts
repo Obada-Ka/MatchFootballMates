@@ -5,7 +5,14 @@ import type { Deps } from "../deps";
 /** Matches whose kick-off was at most this long ago still count as upcoming ("Started"). */
 export const STARTED_GRACE_MS = 2 * 60 * 60_000;
 
-export type ViewerStatus = { status: "SEATED" | "WAITLISTED"; position?: number };
+/**
+ * The viewer's own registration. `position` is the waitlist position (1-based).
+ * `promoted` is true for a SEATED viewer who was moved up from the waitlist,
+ * i.e. `seated_at > queued_at`; someone seated on joining has equal timestamps
+ * (join uses a single clock reading). The UI shows "You have a seat" for a
+ * promoted viewer until kick-off, and "You're in" otherwise.
+ */
+export type ViewerStatus = { status: "SEATED" | "WAITLISTED"; position?: number; promoted?: boolean };
 
 export type MatchListItem = {
   id: string;
@@ -38,7 +45,7 @@ async function countsFor(db: DbOrTx, matchIds: string[]): Promise<Map<string, Co
 }
 
 /** The viewer's own SEATED or WAITLISTED registration per match; the waitlist position is derived. */
-async function viewerStatuses(
+export async function viewerStatuses(
   db: DbOrTx,
   matchIds: string[],
   viewerId: string,
@@ -47,9 +54,12 @@ async function viewerStatuses(
   if (matchIds.length === 0) return out;
   const seated = await db.registration.findMany({
     where: { matchId: { in: matchIds }, userId: viewerId, status: "SEATED" },
-    select: { matchId: true },
+    select: { matchId: true, queuedAt: true, seatedAt: true },
   });
-  for (const r of seated) out.set(r.matchId, { status: "SEATED" });
+  for (const r of seated) {
+    const promoted = r.seatedAt !== null && r.seatedAt.getTime() > r.queuedAt.getTime();
+    out.set(r.matchId, { status: "SEATED", ...(promoted && { promoted }) });
+  }
   const waiting = await db.$queryRaw<{ matchId: string; position: number }[]>(Prisma.sql`
     SELECT match_id AS "matchId", position FROM (
       SELECT match_id, user_id,

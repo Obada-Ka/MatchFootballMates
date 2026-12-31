@@ -140,7 +140,7 @@ describe("updateMatch", () => {
     expect((await row(started.id)).notes).toBe("Final: 3-2");
   });
 
-  it("refuses to lower capacity below the seated count; raising works and promotes nobody", async () => {
+  it("refuses to lower capacity below the seated count; raising works and promotes the waitlist (step 5)", async () => {
     const admin = await actorFor();
     const m = await seedMatch({ createdById: admin.id, kickoffAt: at(24), capacity: 3 });
     const users = await Promise.all([createUser(), createUser(), createUser(), createUser()]);
@@ -156,8 +156,8 @@ describe("updateMatch", () => {
     expect((await row(m.id)).capacity).toBe(3);
     await updateMatch(deps, admin, m.id, { capacity: 6 });
     expect((await row(m.id)).capacity).toBe(6);
-    expect(await testDb.registration.count({ where: { matchId: m.id, status: "SEATED" } })).toBe(3);
-    expect(await testDb.registration.count({ where: { matchId: m.id, status: "WAITLISTED" } })).toBe(1);
+    expect(await testDb.registration.count({ where: { matchId: m.id, status: "SEATED" } })).toBe(4);
+    expect(await testDb.registration.count({ where: { matchId: m.id, status: "WAITLISTED" } })).toBe(0);
   });
 
   it("rejects edits to a cancelled match", async () => {
