@@ -67,7 +67,8 @@ Real deployments must set the variables below. Prisma 7 has one datasource URL: 
 | `npm run db:migrate` | Create and apply migrations in development |
 | `npm run db:deploy` | Apply existing migrations |
 | `npm run db:generate` | Generate the Prisma client (also runs on `npm install`) |
-| `npm run test:e2e` | End-to-end tests (placeholder until step 9) |
+| `npm run test:e2e` | End-to-end tests (Playwright, production build, test database) |
+| `npm run test:e2e:install` | Install the Playwright Chromium browser (once) |
 
 ## Environment variables
 
@@ -139,6 +140,21 @@ Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-l
 - **Privacy.** Player names are read from the database only for signed-in viewers, so they are not in the HTML or RSC payload of an anonymous request. Emails are never shown.
 - **Landing animation.** Plain CSS keyframes in `globals.css`; `<Reveal>` plays the scroll-in animation once, only for content that starts below the fold after hydration. Everything is visible without JS, and `prefers-reduced-motion` turns all animation off.
 
+## End-to-end tests
+
+Playwright smoke tests in `tests/e2e` run against a production build (`next build` and `next start` on port 3210) and the real test Postgres, in Chromium at 375 px (`mobile`) and 1440 px (`desktop`). They cover browsing without an account, private-page redirects, seats and the waitlist, scores, stats, languages and themes, and page transitions and reduced motion. Each spec seeds its own rows (unique `e2e-...` ids) and removes them again; sign-in is a database session row plus the `authjs.session-token` cookie, so Google is never called.
+
+```bash
+npm run db:up            # Postgres for the tests on port 5433
+npm run test:e2e:install # once: downloads Chromium (on Linux also its system packages)
+npm run test:e2e         # builds the app, starts it, runs both projects
+```
+
+- The tests use the **test database** (port 5433, `TEST_DATABASE_URL`), never the dev database. They migrate it and empty its tables before the run.
+- **Do not run them at the same time as `npm run test:integration`.** Both suites truncate that database. In CI they run in separate jobs, each with its own Postgres service.
+- The server env (`DATABASE_URL` and dummy, non-secret `AUTH_*` values) is set inline in `playwright.config.ts`; no `.env` file is needed. `npm run test:e2e` builds first, so stop `npm run dev` before it (both write to `.next`). Set `CI=1` to skip the build and reuse an existing one.
+- Failures keep a trace (`npx playwright show-trace test-results/<test>/trace.zip`). CI uploads `playwright-report` and `test-results` as an artifact when the job fails.
+
 ## Continuous integration
 
 Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions:
@@ -149,6 +165,8 @@ Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.g
 4. `npm test` (unit)
 5. `npm run test:integration`, against a Postgres 17 service container
 6. `npm run build`
+
+A second job, **End-to-end tests**, runs in parallel on its own Postgres 17 service: it builds the app and runs the Playwright tests (see [End-to-end tests](#end-to-end-tests)).
 
 A pull request is merged only when this check is green. Dependabot keeps the action versions up to date. Deployment to Netlify is the last roadmap step.
 
@@ -168,7 +186,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | 6 | Attendance and match scores | Planned |
 | 7 | Stats and player history | Planned |
 | 8 | Role management | Planned |
-| 9 | End-to-end tests | Planned |
+| 9 | End-to-end tests | Done |
 | 10 | Deploy to Netlify (production database, environment variables, Google OAuth redirect) | Planned |
 
 ## License
