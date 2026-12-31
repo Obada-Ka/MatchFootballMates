@@ -8,6 +8,7 @@ A web app for a football club: players see upcoming matches, take one of the lim
 
 - **Sign in with Google.** No passwords; players pick the display name others see.
 - **Public match list.** Anyone can see upcoming matches, kick-off time, location and free seats. Player names are shown only to signed-in users.
+- **Matches.** Admins create, edit and cancel matches at `/admin/matches` (kick-off is entered in the club time zone). Everyone can browse `/matches` and open a match; player names are only sent to signed-in users. The landing page shows the next matches with an entrance animation.
 - **Seats and waitlist.** Each match has a seat limit. When it is full, players join a waitlist; if someone cancels before kick-off, the first player waiting gets the seat automatically. Two people can never take the last seat at the same time.
 - **Match scores.** Admins give each player one official score per match, from 1 to 10 in half points, with the position played. Scores can be corrected for 7 days after kick-off.
 - **Stats.** A ranking with each player's matches, total points and average for the week, the month and all time, plus a full history page per player.
@@ -130,6 +131,14 @@ Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-l
 
 **Page transitions.** Wrap the content of each `page.tsx` in `<PageTransition>` (not the layout). Links choose the direction: `<ForwardLink href="...">` or `<BackLink href="...">` from `src/components/direction-links.tsx`, or `<Link transitionTypes={["nav-forward"]}>` (`"nav-back"`) from `@/i18n/navigation`. The slides mirror in RTL and are off with reduced motion. Browser Back and Forward do not animate.
 
+## Matches
+
+- **Upcoming list rule.** `/matches` lists every match, scheduled or cancelled, with `kickoffAt >= now - 2 hours`, oldest kick-off first, 20 per page (`?page=`). A match that started less than two hours ago therefore still shows as "Started", and a cancelled match stays visible as "Cancelled" until that window has passed. Display status: cancelled, else started (kick-off reached), else full (seated >= capacity), else open.
+- **Editing.** After kick-off only the notes can change; a cancelled match cannot be edited, and cancelling is final and idempotent. Lowering capacity below the seated count is refused. Raising it does not promote the waitlist yet (step 5).
+- **Time zone.** The admin form's `datetime-local` value is read in `CLUB_TIME_ZONE`. A time that does not exist (spring-forward gap) is rejected; an ambiguous autumn time takes the earlier instant.
+- **Privacy.** Player names are read from the database only for signed-in viewers, so they are not in the HTML or RSC payload of an anonymous request. Emails are never shown.
+- **Landing animation.** Plain CSS keyframes in `globals.css`; `<Reveal>` plays the scroll-in animation once, only for content that starts below the fold after hydration. Everything is visible without JS, and `prefers-reduced-motion` turns all animation off.
+
 ## Continuous integration
 
 Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions:
@@ -154,7 +163,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | 2 | Permission policy and domain errors | Done |
 | 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Done |
 | 3 | Google sign-in, sessions, header, profile name | Done |
-| 4 | Matches and the landing page | Planned |
+| 4 | Matches and the landing page | Done |
 | 5 | Seats and waitlist | Planned |
 | 6 | Attendance and match scores | Planned |
 | 7 | Stats and player history | Planned |

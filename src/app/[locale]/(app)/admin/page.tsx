@@ -1,11 +1,12 @@
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { ForwardLink } from "@/components/direction-links";
+import { ForbiddenNotice } from "@/components/forbidden-notice";
 import { PageTransition } from "@/components/page-transition";
 import { routing } from "@/i18n/routing";
 import { requireUserOrRedirect } from "@/lib/auth/session";
-import { assertCan } from "@/server/authz/policy";
-import { isDomainError } from "@/server/errors";
+import { can } from "@/server/authz/policy";
 
 export default async function AdminPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale } = await params;
@@ -14,25 +15,21 @@ export default async function AdminPage({ params }: PageProps<"/[locale]/admin">
 
   const actor = await requireUserOrRedirect(locale);
   const t = await getTranslations("adminPage");
-
-  let allowed = true;
-  try {
-    assertCan(actor, "match:manage", null);
-  } catch (e) {
-    if (!isDomainError(e) || e.code !== "FORBIDDEN") throw e;
-    allowed = false;
-  }
+  const tMatches = await getTranslations("admin.matches");
 
   return (
     <PageTransition>
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 py-8">
         <h1 className="font-heading text-4xl tracking-wide text-accent-text">{t("title")}</h1>
-        {allowed ? (
-          <p className="text-lg text-text-muted">{t("comingSoon")}</p>
+        {can(actor, "match:manage", null) ? (
+          <ForwardLink
+            href="/admin/matches"
+            className="flex min-h-11 w-fit items-center rounded-lg border border-border bg-surface px-5 text-base font-semibold hover:bg-surface-2"
+          >
+            {tMatches("link")}
+          </ForwardLink>
         ) : (
-          <p role="alert" className="rounded-lg border border-warn bg-surface-2 px-4 py-3 text-base text-warn-text">
-            {t("forbidden")}
-          </p>
+          <ForbiddenNotice />
         )}
       </main>
     </PageTransition>

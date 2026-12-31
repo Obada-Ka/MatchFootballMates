@@ -9,6 +9,11 @@ function isTimeZone(value: string): boolean {
   }
 }
 
+const clubTimeZone = z
+  .string()
+  .default("Europe/Berlin")
+  .refine(isTimeZone, { message: "Must be a valid IANA time zone" });
+
 export const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   DIRECT_URL: z.string().min(1),
@@ -19,10 +24,7 @@ export const envSchema = z.object({
     (v) => (v === "" ? undefined : v),
     z.email().optional(),
   ),
-  CLUB_TIME_ZONE: z
-    .string()
-    .default("Europe/Berlin")
-    .refine(isTimeZone, { message: "Must be a valid IANA time zone" }),
+  CLUB_TIME_ZONE: clubTimeZone,
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -37,4 +39,9 @@ let cached: Env | undefined;
 export function getEnv(): Env {
   cached ??= parseEnv(process.env);
   return cached;
+}
+
+/** The club time zone alone, so pages do not need every other variable to be set. */
+export function getClubTimeZone(): string {
+  return clubTimeZone.parse(process.env.CLUB_TIME_ZONE || undefined);
 }

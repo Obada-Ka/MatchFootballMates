@@ -189,3 +189,131 @@ html[dir=rtl] {
     animation: none !important;
   }
 }
+
+/* ---- Suspense reveal and shared-element morph (see the view transitions guide) ---- */
+
+::view-transition-old(.slide-down) {
+  animation:
+    var(--duration-exit) ease-out both fade reverse,
+    var(--duration-exit) ease-out both slide-y reverse;
+}
+::view-transition-new(.slide-up) {
+  animation:
+    var(--duration-enter) ease-in var(--duration-exit) both fade,
+    var(--duration-move) ease-in both slide-y;
+}
+
+@keyframes slide-y {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 400ms;
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(3px);
+  }
+}
+
+/* ---- Landing animations (plain CSS, no library) ----
+   Nothing starts hidden through a rule that needs JS: the rise uses
+   animation-fill-mode: backwards, so an element is only transparent while its
+   own animation is waiting or running. Without animation support it is simply
+   visible. */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-text) 14%, transparent);
+  }
+}
+
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.pitch-line {
+  stroke-dasharray: 1;
+  animation: draw 2.2s ease-out both;
+}
+
+.bar-fill {
+  transform-origin: left;
+  animation: fill 1.1s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+html[dir=rtl] .bar-fill {
+  transform-origin: right;
+}
+
+.live-dot {
+  animation: glow 2.4s ease-in-out infinite;
+}
+
+.card-lift {
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+.card-lift:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-text);
+}
+
+/* Scroll reveal. <Reveal> adds .reveal-pending only to elements that are below
+   the fold once JS has run, then swaps it for .reveal-in when they scroll into
+   view. Without JS neither class exists and the content is simply visible. */
+.reveal-pending {
+  opacity: 0;
+  transform: translateY(24px);
+}
+.reveal-in {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .pitch-line,
+  .bar-fill,
+  .live-dot,
+  .reveal-in {
+    animation: none !important;
+  }
+  .pitch-line {
+    stroke-dasharray: none;
+  }
+  .reveal-pending {
+    opacity: 1;
+    transform: none;
+  }
+  .card-lift,
+  .card-lift:hover {
+    transition: none;
+    transform: none;
+  }
+}
