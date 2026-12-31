@@ -185,7 +185,7 @@ Production runs on Netlify (Git integration) with **Netlify Database** (managed 
 
 **One-time setup**
 1. **Netlify:** *Add new project → Import from GitHub*, pick this repo, and keep the build settings from `netlify.toml`.
-2. **Database:** *Data & Storage → Database → Create a database*. With the CLI, `netlify api createSiteDatabase --data '{"site_id":"<site id>"}'` does the same. The app doesn't need the `@netlify/database` package, and Prisma keeps its own migrations in `prisma/migrations`.
+2. **Database:** *Data & Storage → Database → Create a database*, or `netlify api createSiteDatabase --data '{"site_id":"<site id>"}'`. The `@netlify/database` dependency must stay installed even though the code never imports it: Netlify only injects `NETLIFY_DB_URL` with the owner role, which migrations need, into projects that include it. The API only returns a read-only URL for the main database. Prisma keeps its own migrations in `prisma/migrations`.
 3. **Google Cloud:** add `https://<your-site>.netlify.app/api/auth/callback/google` as an authorized redirect URI on the OAuth client (*Web application*).
 4. **Netlify environment variables** (*Project configuration → Environment variables*). Never put these in the repo.
 
