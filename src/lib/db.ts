@@ -1,7 +1,9 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient, type Prisma } from "@/generated/prisma/client";
 
-export const DEFAULT_DATABASE_URL = "postgresql://mfm:mfm@localhost:5432/mfm";
+import { DEFAULT_DATABASE_URL, resolveDatabaseUrl } from "./database-url";
+
+export { DEFAULT_DATABASE_URL };
 
 export type Db = PrismaClient;
 /** The client handed to the callback of `db.$transaction(async (tx) => ...)`. */
@@ -15,8 +17,8 @@ export function createPrismaClient(url: string, options: { max?: number } = {}):
 }
 
 /**
- * Pool size per server instance. Serverless hosts (Netlify functions with the
- * Supabase transaction pooler) should use 1; unset keeps the pg default.
+ * Pool size per server instance. Serverless hosts (Netlify functions) should use 1;
+ * unset keeps the pg default.
  */
 export function parsePoolMax(raw: string | undefined): number | undefined {
   if (raw === undefined || raw.trim() === "") return undefined;
@@ -33,7 +35,7 @@ export function getDb(): Db {
   if (process.env.NODE_ENV !== "production" && globalForDb.__mfmDb) {
     return globalForDb.__mfmDb;
   }
-  cached ??= createPrismaClient(process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL, {
+  cached ??= createPrismaClient(resolveDatabaseUrl(process.env), {
     max: parsePoolMax(process.env.DATABASE_POOL_MAX),
   });
   if (process.env.NODE_ENV !== "production") globalForDb.__mfmDb = cached;

@@ -41,3 +41,6 @@ src/generated/
 .vercel
 .pnp
 .pnp.*
+
+# Local Netlify folder
+.netlify

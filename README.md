@@ -83,7 +83,8 @@ Set these in your environment or a local `.env` file. Never commit a real `.env`
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client |
 | `BOOTSTRAP_SUPER_ADMIN_EMAIL` | The email that becomes the first super admin on sign-up |
 | `CLUB_TIME_ZONE` | Time zone for match times and weekly or monthly stats (default `Europe/Berlin`) |
-| `DATABASE_POOL_MAX` | Optional pool size per server instance. Use `1` on Netlify with the Supabase transaction pooler |
+| `DATABASE_POOL_MAX` | Optional pool size per server instance. Use `1` on Netlify |
+| `NETLIFY_DB_URL` | Injected by Netlify Database; used when `DATABASE_URL` is unset |
 
 ## Permissions
 
@@ -173,37 +174,33 @@ A pull request is merged only when this check is green. Dependabot keeps the act
 
 ## Deploy to Netlify
 
-Production runs on Netlify (Git integration) with Supabase Postgres.
+Production runs on Netlify (Git integration) with **Netlify Database** (managed Postgres). Live site: https://matches-mate.netlify.app
 
 **How it deploys**
 - A merge to `main` deploys production. Every pull request gets a deploy preview.
-- There are two Supabase projects: **production**, and **preview**, which all deploy previews share.
-- `netlify.toml` sets Node 24. Production and deploy previews both run `npx prisma migrate deploy && npm run build`, each against its own database, because the database variables have a different value per deploy context. Branch deploys only build.
-- A PR's migrations therefore reach the preview database before they are merged. If one breaks it, reset the preview project; production is never touched.
+- Netlify injects `NETLIFY_DB_URL` into builds and functions. Production gets the main database. Each deploy preview gets its own branch of it, copied from production when the preview is first created, so previews never write to production data.
+- `src/lib/database-url.ts` uses `DATABASE_URL` if it is set (local, CI, tests), otherwise `NETLIFY_DB_URL`, otherwise the local Docker database.
+- `netlify.toml` sets Node 24. Production and deploy previews run `npx prisma migrate deploy && npm run build`, each against its own database. Branch deploys only build.
 - Netlify adds its Next.js runtime (the OpenNext adapter) automatically.
 
 **One-time setup**
-1. **Supabase:** create **two** projects, for example `matchfootballmates` and `matchfootballmates-preview`. Both fit the free plan. From *Connect* in each, copy two connection strings:
-   - **Transaction pooler** (port `6543`) for `DATABASE_URL`, used by the app.
-   - **Session pooler** (port `5432`) for `DIRECT_URL`, used by migrations. The direct host is IPv6-only on the free plan, so use the session pooler.
-2. **Google Cloud:** add `https://<your-site>.netlify.app/api/auth/callback/google` as an authorized redirect URI on the OAuth client (*Web application*).
-3. **Netlify:** *Add new project → Import from GitHub*, pick this repo, and keep the build settings from `netlify.toml`.
+1. **Netlify:** *Add new project → Import from GitHub*, pick this repo, and keep the build settings from `netlify.toml`.
+2. **Database:** *Data & Storage → Database → Create a database*. With the CLI, `netlify api createSiteDatabase --data '{"site_id":"<site id>"}'` does the same. The app doesn't need the `@netlify/database` package, and Prisma keeps its own migrations in `prisma/migrations`.
+3. **Google Cloud:** add `https://<your-site>.netlify.app/api/auth/callback/google` as an authorized redirect URI on the OAuth client (*Web application*).
 4. **Netlify environment variables** (*Project configuration → Environment variables*). Never put these in the repo.
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | transaction pooler URL (port 6543). **Production** value from the production project, **Deploy previews** value from the preview project |
-| `DIRECT_URL` | session pooler URL (port 5432), with the same per-context split |
-| `DATABASE_POOL_MAX` | `1` |
-| `AUTH_SECRET` | output of `npx auth secret` |
+| `AUTH_SECRET` | a random 32-byte secret (`npx auth secret`), marked as secret |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | from the Google OAuth client |
 | `AUTH_TRUST_HOST` | `true` |
+| `DATABASE_POOL_MAX` | `1` |
 | `BOOTSTRAP_SUPER_ADMIN_EMAIL` | your Google address, the first super admin |
 | `CLUB_TIME_ZONE` | `Europe/Berlin` |
 
-In Netlify, set the two database variables with **"Different value for each deploy context"**: Production gets the production project, and Deploy previews get the preview project. Leave Branch deploys empty. The other variables can share one value. Scoping variables to builds or functions needs a paid Netlify plan; per-context values work on the free plan.
+Don't set `DATABASE_URL` on Netlify, because it would override the injected database URL.
 
-**Previews and sign-in:** Google only accepts redirect URIs that were registered in advance, and every preview has its own URL. So previews can be browsed without signing in (landing page, match list, match pages), but Google sign-in won't work on them. Test signed-in flows locally or after merging.
+**Previews and sign-in:** Google only accepts redirect URIs that were registered in advance, and every preview has its own URL. So previews can be browsed without signing in (landing page, match list, match pages), but Google sign-in won't work on them.
 
 **After the first deploy:** check that `/` redirects to a language, `/api/auth/providers` lists Google, signing in with the bootstrap address makes you super admin, and you can create a match and take a seat.
 

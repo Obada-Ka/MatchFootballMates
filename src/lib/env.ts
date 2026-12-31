@@ -15,8 +15,10 @@ const clubTimeZone = z
   .refine(isTimeZone, { message: "Must be a valid IANA time zone" });
 
 export const envSchema = z.object({
-  DATABASE_URL: z.string().min(1),
-  DIRECT_URL: z.string().min(1),
+  // Optional: on Netlify the platform injects NETLIFY_DB_URL instead.
+  DATABASE_URL: z.string().min(1).optional(),
+  DIRECT_URL: z.string().min(1).optional(),
+  NETLIFY_DB_URL: z.string().min(1).optional(),
   AUTH_SECRET: z.string().min(1),
   AUTH_GOOGLE_ID: z.string().min(1),
   AUTH_GOOGLE_SECRET: z.string().min(1),
