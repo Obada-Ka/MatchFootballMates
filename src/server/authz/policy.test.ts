@@ -18,6 +18,7 @@ const okResource = {
   "stats:view": null,
   "history:view": { playerId: OTHER },
   "role:assign": { targetUserId: OTHER, newRole: "ADMIN" as Role },
+  "user:list": null,
 } as const;
 
 const matrix: Record<Role, Record<Action, boolean>> = {
@@ -31,6 +32,7 @@ const matrix: Record<Role, Record<Action, boolean>> = {
     "stats:view": true,
     "history:view": true,
     "role:assign": false,
+    "user:list": false,
   },
   ADMIN: {
     "match:manage": true,
@@ -42,6 +44,7 @@ const matrix: Record<Role, Record<Action, boolean>> = {
     "stats:view": true,
     "history:view": true,
     "role:assign": false,
+    "user:list": false,
   },
   SUPER_ADMIN: {
     "match:manage": true,
@@ -53,6 +56,7 @@ const matrix: Record<Role, Record<Action, boolean>> = {
     "stats:view": true,
     "history:view": true,
     "role:assign": true,
+    "user:list": true,
   },
 };
 
@@ -73,8 +77,8 @@ function codeOf(fn: () => void): string | undefined {
 }
 
 describe("policy matrix", () => {
-  it("covers 3 roles x 9 actions", () => {
-    expect(rows).toHaveLength(27);
+  it("covers 3 roles x 10 actions", () => {
+    expect(rows).toHaveLength(30);
   });
 
   it.each(rows)("%s / %s -> %s", (role, action, expected) => {
