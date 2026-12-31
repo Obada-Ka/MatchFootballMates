@@ -70,7 +70,7 @@ export default async function AdminMatchesPage({ params }: PageProps<"/[locale]/
                 >
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="text-lg font-semibold">
-                      <bdi dir="ltr">{formatKickoff(m.kickoffAt, locale as Locale, timeZone)}</bdi>
+                      <bdi>{formatKickoff(m.kickoffAt, locale as Locale, timeZone)}</bdi>
                     </span>
                     <span className="text-base text-text-muted [overflow-wrap:anywhere]">{m.location}</span>
                   </div>

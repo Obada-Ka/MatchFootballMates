@@ -100,7 +100,7 @@ export default async function MatchPage({ params }: PageProps<"/[locale]/matches
                   {t("kickoff")}
                 </span>
                 <h1 className="font-heading text-4xl leading-tight tracking-wide sm:text-5xl">
-                  <bdi dir="ltr">{formatKickoff(match.kickoffAt, locale as Locale, timeZone)}</bdi>
+                  <bdi>{formatKickoff(match.kickoffAt, locale as Locale, timeZone)}</bdi>
                 </h1>
                 <p className="text-lg text-text-muted [overflow-wrap:anywhere]">
                   <span className="sr-only">{t("location")}: </span>

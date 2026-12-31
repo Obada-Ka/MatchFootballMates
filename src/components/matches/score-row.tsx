@@ -103,7 +103,7 @@ export function ScoreRow({
         {row.noShow ? (
           <span className="text-sm font-semibold text-warn-text">{t("noShow")}</span>
         ) : current ? (
-          <bdi dir="ltr" className="w-fit text-sm text-text-muted">
+          <bdi className="w-fit text-sm text-text-muted">
             {current}
           </bdi>
         ) : (

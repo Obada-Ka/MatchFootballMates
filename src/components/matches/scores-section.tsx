@@ -21,7 +21,7 @@ export async function ScoresSection({ deps, actor, matchId }: { deps: Deps; acto
         {scores.open
           ? t("windowOpenUntil", {
               // LRI ... PDI keep the date and time left to right inside Arabic text.
-              date: `\u2066${formatKickoff(scores.closesAt, locale, getClubTimeZone())}\u2069`,
+              date: `\u2068${formatKickoff(scores.closesAt, locale, getClubTimeZone())}\u2069`,
             })
           : t("windowClosed")}
       </p>
