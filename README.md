@@ -177,11 +177,13 @@ Production runs on Netlify (Git integration) with Supabase Postgres.
 
 **How it deploys**
 - A merge to `main` deploys production. Every pull request gets a deploy preview.
-- `netlify.toml` sets Node 24. Production runs `npx prisma migrate deploy && npm run build`. Previews and branch deploys only build, so they never change the production schema.
+- There are two Supabase projects: **production**, and **preview**, which all deploy previews share.
+- `netlify.toml` sets Node 24. Production and deploy previews both run `npx prisma migrate deploy && npm run build`, each against its own database, because the database variables have a different value per deploy context. Branch deploys only build.
+- A PR's migrations therefore reach the preview database before they are merged. If one breaks it, reset the preview project; production is never touched.
 - Netlify adds its Next.js runtime (the OpenNext adapter) automatically.
 
 **One-time setup**
-1. **Supabase:** create a project and copy two connection strings from *Connect*:
+1. **Supabase:** create **two** projects, for example `matchfootballmates` and `matchfootballmates-preview`. Both fit the free plan. From *Connect* in each, copy two connection strings:
    - **Transaction pooler** (port `6543`) for `DATABASE_URL`, used by the app.
    - **Session pooler** (port `5432`) for `DIRECT_URL`, used by migrations. The direct host is IPv6-only on the free plan, so use the session pooler.
 2. **Google Cloud:** add `https://<your-site>.netlify.app/api/auth/callback/google` as an authorized redirect URI on the OAuth client (*Web application*).
@@ -190,8 +192,8 @@ Production runs on Netlify (Git integration) with Supabase Postgres.
 
 | Variable | Value |
 |---|---|
-| `DATABASE_URL` | Supabase transaction pooler URL (port 6543) |
-| `DIRECT_URL` | Supabase session pooler URL (port 5432) |
+| `DATABASE_URL` | transaction pooler URL (port 6543). **Production** value from the production project, **Deploy previews** value from the preview project |
+| `DIRECT_URL` | session pooler URL (port 5432), with the same per-context split |
 | `DATABASE_POOL_MAX` | `1` |
 | `AUTH_SECRET` | output of `npx auth secret` |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | from the Google OAuth client |
@@ -199,7 +201,9 @@ Production runs on Netlify (Git integration) with Supabase Postgres.
 | `BOOTSTRAP_SUPER_ADMIN_EMAIL` | your Google address, the first super admin |
 | `CLUB_TIME_ZONE` | `Europe/Berlin` |
 
-Give the database variables a **production** value only, unless previews get their own Supabase project. Google sign-in doesn't work on preview URLs, because Google only accepts redirect URIs registered in advance.
+In Netlify, set the two database variables with **"Different value for each deploy context"**: Production gets the production project, and Deploy previews get the preview project. Leave Branch deploys empty. The other variables can share one value. Scoping variables to builds or functions needs a paid Netlify plan; per-context values work on the free plan.
+
+**Previews and sign-in:** Google only accepts redirect URIs that were registered in advance, and every preview has its own URL. So previews can be browsed without signing in (landing page, match list, match pages), but Google sign-in won't work on them. Test signed-in flows locally or after merging.
 
 **After the first deploy:** check that `/` redirects to a language, `/api/auth/providers` lists Google, signing in with the bootstrap address makes you super admin, and you can create a match and take a seat.
 

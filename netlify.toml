@@ -1,8 +1,12 @@
 # Netlify deploys through its Git integration (see README, "Deploy to Netlify").
 # The Next.js runtime (OpenNext adapter) is added by Netlify automatically.
+#
+# Two Supabase projects: production, and a separate one shared by all deploy
+# previews. DATABASE_URL and DIRECT_URL get a different value per deploy
+# context in the Netlify UI, so each context migrates and uses its own database.
 
 [build]
-  # Previews and branch deploys only build; they never touch the production schema.
+  # Branch deploys have no database of their own: build only.
   command = "npm run build"
 
 [build.environment]
@@ -10,5 +14,9 @@
   NEXT_TELEMETRY_DISABLED = "1"
 
 [context.production]
-  # Apply pending migrations (Supabase session pooler, DIRECT_URL) before building.
+  # Apply pending migrations to the production database before building.
+  command = "npx prisma migrate deploy && npm run build"
+
+[context.deploy-preview]
+  # Apply the PR's migrations to the preview database only.
   command = "npx prisma migrate deploy && npm run build"
