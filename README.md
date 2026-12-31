@@ -100,9 +100,27 @@ There are three roles: `PLAYER`, `ADMIN` and `SUPER_ADMIN`. Each role includes e
 
 Call sites name an action (`assertCan(actor, "match:manage", null)`), never a role. New personas only change the grant lists in `src/server/authz/policy.ts`. Failures are `DomainError`s with the code `UNAUTHENTICATED` or `FORBIDDEN`.
 
+## Authentication
+
+Sign-in is Google only (Auth.js v5, `next-auth@5.0.0-beta.32`, still a beta tag, with `@auth/prisma-adapter`). Sessions live in the database and last 30 days; the role is re-read on every request, so a role change applies at once. Only Google accounts with a verified email can sign in, and the email is stored in lowercase. Emails are never shown in the UI.
+
+**The MVP sends no emails.** There is no email provider, no magic link and no password.
+
+**Setup.**
+
+1. In Google Cloud Console create an OAuth client of type *Web application*.
+2. Add the authorized redirect URI `http://localhost:3000/api/auth/callback/google` (and the production URL later, same path).
+3. Set `AUTH_SECRET` (generate one with `npx auth secret`; it prints the value, so do not commit it), `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`, and optionally `BOOTSTRAP_SUPER_ADMIN_EMAIL`, in `.env`. Behind a proxy or on a host that is not `localhost`, also set `AUTH_TRUST_HOST=true` (or `AUTH_URL`).
+
+**Display names.** Google's name is used as the first display name. Anyone without a name is sent to `/<locale>/me` until they choose one (2 to 40 characters; names do not have to be unique). Everyone can change it there later.
+
+**Private routes.** `/<locale>/me`, `/stats`, `/admin` and `/players` need a session. `src/proxy.ts` redirects requests without a session cookie to `/<locale>/login?callbackUrl=...` (no database call); the `(app)` layout and the server actions do the real check. The login page only follows same-origin relative `callbackUrl` values.
+
+**First super admin.** The user whose email equals `BOOTSTRAP_SUPER_ADMIN_EMAIL` (case-insensitive) becomes `SUPER_ADMIN` when their account is created.
+
 ## Languages and themes
 
-Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-left). A request without a prefix, such as `/` or `/matches`, is redirected by `src/proxy.ts` (next-intl) to the detected locale. Detection order: the `NEXT_LOCALE` cookie, then `Accept-Language` (first match among ar, en, de), then `de`. The language switcher sets the cookie. Using the saved profile language (`users.locale`) comes in step 3.
+Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-left). A request without a prefix, such as `/` or `/matches`, is redirected by `src/proxy.ts` (next-intl) to the detected locale. Detection order: the `NEXT_LOCALE` cookie, then `Accept-Language` (first match among ar, en, de), then `de`. The language switcher sets the cookie and, for signed-in users, also saves the choice to `users.locale`. After sign-in the saved language is written back to the `NEXT_LOCALE` cookie, so the proxy never needs the database.
 
 **Add a message key.** Add it to all three files: `messages/en.json`, `messages/de.json` and `messages/ar.json`. The types come from `en.json` (`src/i18n/global.d.ts`), so an unknown key is a type error, and `src/i18n/messages.test.ts` fails if the key sets or the ICU placeholders differ. Server components use `getTranslations`, client components `useTranslations`. Format numbers and dates with `src/lib/format.ts` (Arabic uses Western digits).
 
@@ -135,7 +153,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | 1 | Database: Postgres in Docker, Prisma schema, migrations, integration test setup | Done |
 | 2 | Permission policy and domain errors | Done |
 | 2b | Languages (de, en, ar with RTL) and themes (light, dark, system) | Done |
-| 3 | Google sign-in, sessions, header, profile name | Planned |
+| 3 | Google sign-in, sessions, header, profile name | Done |
 | 4 | Matches and the landing page | Planned |
 | 5 | Seats and waitlist | Planned |
 | 6 | Attendance and match scores | Planned |

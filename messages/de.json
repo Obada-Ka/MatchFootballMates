@@ -54,5 +54,40 @@
   },
   "week": {
     "label": "KW {week} · {year}"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signInWithGoogle": "Mit Google anmelden",
+    "signOut": "Abmelden",
+    "signedInAs": "Angemeldet als {name}",
+    "loginTitle": "Anmelden",
+    "loginIntro": "Melde dich mit deinem Google-Konto an, um an Spielen teilzunehmen und Spielerstatistiken zu sehen. Wir versenden keine E-Mails.",
+    "accessDenied": "Die Anmeldung wurde abgelehnt. Bitte verwende ein Google-Konto mit bestätigter E-Mail-Adresse.",
+    "genericError": "Bei der Anmeldung ist etwas schiefgelaufen. Bitte versuche es erneut."
+  },
+  "me": {
+    "title": "Mein Profil",
+    "displayName": "Anzeigename",
+    "displayNameHelp": "2–40 Zeichen",
+    "save": "Speichern",
+    "saved": "Gespeichert.",
+    "role": "Rolle",
+    "language": "Gespeicherte Sprache",
+    "languageNotSet": "Noch nicht festgelegt",
+    "nameRequired": "Bitte wähle einen Anzeigenamen, um fortzufahren."
+  },
+  "roles": {
+    "PLAYER": "Spieler",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Superadmin"
+  },
+  "statsPage": {
+    "title": "Statistiken",
+    "comingSoon": "Die Spielerrangliste kommt in Schritt 7."
+  },
+  "adminPage": {
+    "title": "Verwaltung",
+    "comingSoon": "Die Spielverwaltung kommt in Schritt 8.",
+    "forbidden": "Für diese Seite brauchst du die Rolle Admin."
   }
 }

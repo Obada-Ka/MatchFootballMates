@@ -54,5 +54,40 @@
   },
   "week": {
     "label": "Week {week}, {year}"
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "signInWithGoogle": "Sign in with Google",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name}",
+    "loginTitle": "Sign in",
+    "loginIntro": "Sign in with your Google account to join matches and see player stats. We never send emails.",
+    "accessDenied": "Sign-in was refused. Please use a Google account with a verified email address.",
+    "genericError": "Something went wrong while signing in. Please try again."
+  },
+  "me": {
+    "title": "My profile",
+    "displayName": "Display name",
+    "displayNameHelp": "2–40 characters",
+    "save": "Save",
+    "saved": "Saved.",
+    "role": "Role",
+    "language": "Saved language",
+    "languageNotSet": "Not set yet",
+    "nameRequired": "Please choose a display name to continue."
+  },
+  "roles": {
+    "PLAYER": "Player",
+    "ADMIN": "Admin",
+    "SUPER_ADMIN": "Super admin"
+  },
+  "statsPage": {
+    "title": "Stats",
+    "comingSoon": "The player ranking arrives in step 7."
+  },
+  "adminPage": {
+    "title": "Admin",
+    "comingSoon": "Match management arrives in step 8.",
+    "forbidden": "You need an admin role to see this page."
   }
 }
