@@ -14,6 +14,16 @@ export function createPrismaClient(url: string, options: { max?: number } = {}):
   return new PrismaClient({ adapter });
 }
 
+/**
+ * Pool size per server instance. Serverless hosts (Netlify functions with the
+ * Supabase transaction pooler) should use 1; unset keeps the pg default.
+ */
+export function parsePoolMax(raw: string | undefined): number | undefined {
+  if (raw === undefined || raw.trim() === "") return undefined;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 100 ? n : undefined;
+}
+
 const globalForDb = globalThis as unknown as { __mfmDb?: Db };
 
 let cached: Db | undefined;
@@ -23,7 +33,9 @@ export function getDb(): Db {
   if (process.env.NODE_ENV !== "production" && globalForDb.__mfmDb) {
     return globalForDb.__mfmDb;
   }
-  cached ??= createPrismaClient(process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL);
+  cached ??= createPrismaClient(process.env.DATABASE_URL ?? DEFAULT_DATABASE_URL, {
+    max: parsePoolMax(process.env.DATABASE_POOL_MAX),
+  });
   if (process.env.NODE_ENV !== "production") globalForDb.__mfmDb = cached;
   return cached;
 }

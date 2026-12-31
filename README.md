@@ -83,6 +83,7 @@ Set these in your environment or a local `.env` file. Never commit a real `.env`
 | `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google OAuth client |
 | `BOOTSTRAP_SUPER_ADMIN_EMAIL` | The email that becomes the first super admin on sign-up |
 | `CLUB_TIME_ZONE` | Time zone for match times and weekly or monthly stats (default `Europe/Berlin`) |
+| `DATABASE_POOL_MAX` | Optional pool size per server instance. Use `1` on Netlify with the Supabase transaction pooler |
 
 ## Permissions
 
@@ -169,6 +170,38 @@ Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.g
 A second job, **End-to-end tests**, runs in parallel on its own Postgres 17 service: it builds the app and runs the Playwright tests (see [End-to-end tests](#end-to-end-tests)).
 
 A pull request is merged only when this check is green. Dependabot keeps the action versions up to date. Deployment to Netlify is the last roadmap step.
+
+## Deploy to Netlify
+
+Production runs on Netlify (Git integration) with Supabase Postgres.
+
+**How it deploys**
+- A merge to `main` deploys production. Every pull request gets a deploy preview.
+- `netlify.toml` sets Node 24. Production runs `npx prisma migrate deploy && npm run build`. Previews and branch deploys only build, so they never change the production schema.
+- Netlify adds its Next.js runtime (the OpenNext adapter) automatically.
+
+**One-time setup**
+1. **Supabase:** create a project and copy two connection strings from *Connect*:
+   - **Transaction pooler** (port `6543`) for `DATABASE_URL`, used by the app.
+   - **Session pooler** (port `5432`) for `DIRECT_URL`, used by migrations. The direct host is IPv6-only on the free plan, so use the session pooler.
+2. **Google Cloud:** add `https://<your-site>.netlify.app/api/auth/callback/google` as an authorized redirect URI on the OAuth client (*Web application*).
+3. **Netlify:** *Add new project → Import from GitHub*, pick this repo, and keep the build settings from `netlify.toml`.
+4. **Netlify environment variables** (*Project configuration → Environment variables*). Never put these in the repo.
+
+| Variable | Value |
+|---|---|
+| `DATABASE_URL` | Supabase transaction pooler URL (port 6543) |
+| `DIRECT_URL` | Supabase session pooler URL (port 5432) |
+| `DATABASE_POOL_MAX` | `1` |
+| `AUTH_SECRET` | output of `npx auth secret` |
+| `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | from the Google OAuth client |
+| `AUTH_TRUST_HOST` | `true` |
+| `BOOTSTRAP_SUPER_ADMIN_EMAIL` | your Google address, the first super admin |
+| `CLUB_TIME_ZONE` | `Europe/Berlin` |
+
+Give the database variables a **production** value only, unless previews get their own Supabase project. Google sign-in doesn't work on preview URLs, because Google only accepts redirect URIs registered in advance.
+
+**After the first deploy:** check that `/` redirects to a language, `/api/auth/providers` lists Google, signing in with the bootstrap address makes you super admin, and you can create a match and take a seat.
 
 ## Roadmap
 
