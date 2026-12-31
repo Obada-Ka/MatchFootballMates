@@ -112,6 +112,19 @@ Every page lives under `/[locale]`: `/de`, `/en` and `/ar` (Arabic is right-to-l
 
 **Page transitions.** Wrap the content of each `page.tsx` in `<PageTransition>` (not the layout). Links choose the direction: `<ForwardLink href="...">` or `<BackLink href="...">` from `src/components/direction-links.tsx`, or `<Link transitionTypes={["nav-forward"]}>` (`"nav-back"`) from `@/i18n/navigation`. The slides mirror in RTL and are off with reduced motion. Browser Back and Forward do not animate.
 
+## Continuous integration
+
+Every pull request and every push to `main` runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml) on GitHub Actions:
+
+1. `npm ci`, which also generates the Prisma client
+2. `npm run lint`
+3. `npm run typecheck`
+4. `npm test` (unit)
+5. `npm run test:integration`, against a Postgres 17 service container
+6. `npm run build`
+
+A pull request is merged only when this check is green. Dependabot keeps the action versions up to date. Deployment to Netlify is the last roadmap step.
+
 ## Roadmap
 
 Each step is its own branch and pull request, merged into `main` before the next one starts.
@@ -129,6 +142,7 @@ Each step is its own branch and pull request, merged into `main` before the next
 | 7 | Stats and player history | Planned |
 | 8 | Role management | Planned |
 | 9 | End-to-end tests | Planned |
+| 10 | Deploy to Netlify (production database, environment variables, Google OAuth redirect) | Planned |
 
 ## License
 

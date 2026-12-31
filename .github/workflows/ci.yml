@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, types, tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      db-test:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mfm
+          POSTGRES_PASSWORD: mfm
+          POSTGRES_DB: mfm_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U mfm -d mfm_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Local-only, non-secret CI database. Real deployments set their own URLs.
+      TEST_DATABASE_URL: postgresql://mfm:mfm@localhost:5433/mfm_test
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install (also generates the Prisma client)
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Integration tests (Postgres 17)
+        run: npm run test:integration
+
+      - name: Build
+        run: npm run build
