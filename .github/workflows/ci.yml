@@ -63,3 +63,64 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      db-test:
+        image: postgres:17
+        env:
+          POSTGRES_USER: mfm
+          POSTGRES_PASSWORD: mfm
+          POSTGRES_DB: mfm_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U mfm -d mfm_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Local-only, non-secret values for the CI database and the sign-in setup.
+      TEST_DATABASE_URL: postgresql://mfm:mfm@localhost:5433/mfm_test
+      DATABASE_URL: postgresql://mfm:mfm@localhost:5433/mfm_test
+      DIRECT_URL: postgresql://mfm:mfm@localhost:5433/mfm_test
+      AUTH_SECRET: e2e-not-a-secret-0123456789abcdef0123456789abcdef
+      AUTH_GOOGLE_ID: e2e
+      AUTH_GOOGLE_SECRET: e2e
+      AUTH_TRUST_HOST: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install (also generates the Prisma client)
+        run: npm ci
+
+      - name: Install the Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: End-to-end tests (production build, Postgres 17)
+        run: npx playwright test
+
+      - name: Upload the Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
