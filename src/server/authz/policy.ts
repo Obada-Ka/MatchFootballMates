@@ -14,6 +14,7 @@ type Resources = {
   "stats:view": null;
   "history:view": { playerId: string };
   "role:assign": { targetUserId: string; newRole: Role };
+  "user:list": null;
 };
 
 export type Action = keyof Resources;
@@ -31,7 +32,10 @@ export const ADMIN_EXTRA_ACTIONS: readonly Action[] = [
   "attendance:mark",
   "rating:write",
 ];
-export const SUPER_ADMIN_EXTRA_ACTIONS: readonly Action[] = ["role:assign"];
+export const SUPER_ADMIN_EXTRA_ACTIONS: readonly Action[] = [
+  "role:assign",
+  "user:list",
+];
 
 const playerSet: ReadonlySet<Action> = new Set(PLAYER_ACTIONS);
 const adminSet: ReadonlySet<Action> = new Set([
